@@ -4,8 +4,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  // database_id é preenchido depois de `wrangler d1 create growth-engine` (não é segredo).
-  "d1_databases": [{ "binding": "DB", "database_name": "growth-engine", "database_id": "TO_BE_CREATED", "migrations_dir": "migrations" }],
+  // ID do banco D1 (não é segredo).
+  "d1_databases": [{ "binding": "DB", "database_name": "growth-engine", "database_id": "b097987a-2cf2-4f89-9cca-b4da7f797434", "migrations_dir": "migrations" }],
   // Rotina diária (06:17 UTC). Cada job é idempotente: reexecutar não duplica nada.
   "triggers": { "crons": ["17 6 * * *"] }
   // Segredos (ANTHROPIC_API_KEY etc.) ficam em `wrangler secret put`, nunca aqui.

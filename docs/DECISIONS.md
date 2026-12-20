@@ -13,7 +13,9 @@ Registro datado das decisões do projeto. Mais recente no topo.
 
 **Não verificado:**
 - Chamada real à API da Anthropic (o adaptador existe, mas só rodou com provedor simulado; falta a chave no ambiente).
-- Deploy no Cloudflare e banco D1 remoto (falta criar o banco e configurar o acesso).
+- Deploy do Worker no Cloudflare (falta a chave da Anthropic e o `wrangler deploy`).
+
+**Atualização 2026-12-20:** banco D1 remoto `growth-engine` criado (região ENAM, id no `wrangler.jsonc`), migração `0001_init.sql` aplicada e registrada em `d1_migrations`, 19 tabelas conferidas. Cliente `demestritech` (teto US$ 50/mês, US$ 5 por execução, publicação automática desligada) e site `https://demestritech.com` (adaptador git, pt-BR e en-US) cadastrados.
 
 **Próximo:** login do painel (Cloudflare Access), crawler, análise do site da Demestritech com o prompt `site-analysis@1`, pesquisa de concorrentes e de preços de freelancers e agências.
 
