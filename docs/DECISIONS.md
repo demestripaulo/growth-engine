@@ -2,6 +2,29 @@
 
 Registro datado das decisões do projeto. Mais recente no topo.
 
+## 2026-12-20 — Fase 1, parte 1: fundação
+
+**Feito e verificado rodando:**
+- Projeto Worker em TypeScript (`wrangler.jsonc`, cron diário 06:17 UTC, rota `/health`).
+- Migração `0001_init.sql` com as 19 entidades; todas, exceto `client`, com `client_id NOT NULL`. Aplicada no D1 local do Wrangler.
+- Camada única de LLM (`src/llm/llm.ts`): prompts versionados em `prompts/*.md` com hash, checagem de teto **antes** da chamada (por execução e por mês do cliente), registro de entrada, saída, modelo, versão do prompt e custo (marcado como estimativa).
+- `runOnce()`: tarefas diárias idempotentes, garantidas também por `UNIQUE` no banco.
+- 9 testes passando; `npm run prove-guards` remove cada proteção (teto, pulo de job repetido, UNIQUE, client_id obrigatório, auto_publish desligado) e confirma que os testes falham.
+
+**Não verificado:**
+- Chamada real à API da Anthropic (o adaptador existe, mas só rodou com provedor simulado; falta a chave no ambiente).
+- Deploy no Cloudflare e banco D1 remoto (falta criar o banco e configurar o acesso).
+
+**Próximo:** login do painel (Cloudflare Access), crawler, análise do site da Demestritech com o prompt `site-analysis@1`, pesquisa de concorrentes e de preços de freelancers e agências.
+
+## 2026-12-20 — Fechamento da Fase 0
+
+- **Voz da marca:** base "parceiro de vendas" (fala a língua de quem vende no Instagram), prova "especialista que traduz" (segurança e técnica sem jargão; fundador com CCNA e Fortinet FCNSA), fé como assinatura de valores, sem pregação na venda.
+- **A marca nunca diz:** garantia de vendas ou faturamento; números sem fonte; depoimentos inexistentes; ataques a concorrentes pelo nome; prazos que não se cumprem sempre.
+- **Prazos oficiais:** 24h para landing page; 48h para site com checkout. O site e os artigos devem usar exatamente isso.
+- **Momozberries:** marca real, sem relação comercial. Não entra no portfólio com nome e marca sem autorização escrita. Opção: mesmo design com marca fictícia.
+- **Preço:** oferta "clientes fundadores" (5 clientes pelo preço atual em troca de estudo de caso autorizado); subir o preço depois de 3 a 5 casos publicados. Pesquisa de preço de freelancers e agências na Fase 1.
+
 ## 2026-12-20 — Fase 0 aprovada
 
 ### Decisões
@@ -28,8 +51,6 @@ Registro datado das decisões do projeto. Mais recente no topo.
 
 ### Pendências
 - [ ] Paulo: confirmar que a Search Console está verificada para demestritech.com e liberar acesso de leitura por conta de serviço (procedimento seguro, sem chave no chat).
-- [ ] Paulo: escolher a voz da marca (proposta enviada no chat em 2026-12-20).
-- [ ] Paulo: decidir prazo oficial (24h ou 48h) e para quais serviços vale.
-- [ ] Paulo: dizer se Momozberries é cliente real e se pode entrar no portfólio.
+- [x] Voz da marca, prazos e Momozberries: decididos (ver topo).
 - [ ] Paulo: conta comercial do Instagram ligada a uma Página do Facebook.
 - [ ] Verificar na Fase 1: taxa por requisição da Perplexity e API atual (Sonar Chat Completions sem suporte desde 27/09/2026); preço da busca web do Claude.
