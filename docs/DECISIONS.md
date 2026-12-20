@@ -2,6 +2,25 @@
 
 Registro datado das decisões do projeto. Mais recente no topo.
 
+## 2026-12-20 — Troca de provedores de IA (sem API da Anthropic por enquanto)
+
+**Decisão do Paulo:** não usar a API paga da Anthropic agora. Usar OpenAI (ChatGPT), xAI (Grok) e DeepSeek. As três também cobram por uso, separado das assinaturas.
+
+| Tarefa | Modelo | Preço oficial (US$/milhão, entrada/saída) |
+|---|---|---|
+| Redação dos artigos | gpt-6.1-terra | 1 / 5 |
+| Análise do site e plano do mês | grok-4.3 | 1,25 / 2,50 |
+| Tradução e triagem | deepseek-flash | 0,30 / 1,20 no pico; metade fora do pico |
+
+- Um único adaptador no formato da OpenAI atende os três (`src/llm/providers.ts`). Endereços: api.openai.com/v1, api.grok.com/v1, api.deepseek.com.
+- Falta de chave gera erro claro; o sistema nunca troca de provedor sozinho.
+- DeepSeek: servidores na China. Recebe só conteúdo público (texto do site, rascunhos para tradução), nunca dados privados de clientes.
+- Rastreador de IA: Claude sai, Grok entra (busca web da xAI a US$ 5 por mil chamadas). DeepSeek não tem busca web na API, então não entra no rastreador.
+- Adaptador da Anthropic continua no código, fora do padrão.
+
+**Verificado:** 18 testes (endereços, cabeçalho de chave, leitura de uso, preço de pico e fora de pico da DeepSeek, recusa de modelo sem preço).
+**Não verificado:** chamada real a cada provedor (faltam as chaves); se os modelos novos da OpenAI aceitam `max_completion_tokens` em Chat Completions (a confirmar na primeira chamada).
+
 ## 2026-12-20 — Fase 1, parte 1: fundação
 
 **Feito e verificado rodando:**
@@ -12,7 +31,7 @@ Registro datado das decisões do projeto. Mais recente no topo.
 - 9 testes passando; `npm run prove-guards` remove cada proteção (teto, pulo de job repetido, UNIQUE, client_id obrigatório, auto_publish desligado) e confirma que os testes falham.
 
 **Não verificado:**
-- Chamada real à API da Anthropic (o adaptador existe, mas só rodou com provedor simulado; falta a chave no ambiente).
+- Chamada real a um provedor de IA (só rodou com provedor simulado; faltam as chaves no ambiente).
 - Deploy do Worker no Cloudflare (falta a chave da Anthropic e o `wrangler deploy`).
 
 **Atualização 2026-12-20:** banco D1 remoto `growth-engine` criado (região ENAM, id no `wrangler.jsonc`), migração `0001_init.sql` aplicada e registrada em `d1_migrations`, 19 tabelas conferidas. Cliente `demestritech` (teto US$ 50/mês, US$ 5 por execução, publicação automática desligada) e site `https://demestritech.com` (adaptador git, pt-BR e en-US) cadastrados.

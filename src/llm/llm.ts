@@ -41,19 +41,20 @@ export function render(template: string, vars: Record<string, string>): string {
 /** Única porta de saída para LLMs: checa o teto antes, registra entrada, saída, modelo e custo depois. */
 export async function callLlm(
   db: Db,
-  provider: LlmProvider,
+  resolve: (model: string) => LlmProvider,
   opts: { clientId: string; jobRunId: string; prompt: PromptKey; vars: Record<string, string>; articleId?: string; modelOverride?: string },
 ) {
   const p = PROMPTS[opts.prompt];
   const model = opts.modelOverride ?? p.model;
   const prompt = render(p.template, opts.vars);
+  const provider = resolve(model);
 
   // Projeção conservadora: ~3 caracteres por token na entrada e o máximo de saída permitido.
   const projected = estimateCostUsd(model, Math.ceil(prompt.length / 3), p.maxTokens);
   await assertWithinBudget(db, opts.clientId, opts.jobRunId, projected);
 
   const out = await provider.complete({ model, prompt, maxTokens: p.maxTokens });
-  const cost = estimateCostUsd(model, out.inputTokens, out.outputTokens);
+  const cost = estimateCostUsd(model, out.inputTokens, out.outputTokens, new Date());
   await db.run(
     `INSERT INTO cost_event (id, client_id, job_run_id, article_id, provider, model, prompt_id, prompt_version,
        input_tokens, output_tokens, cost_usd, is_estimate, request_json, response_json)

@@ -2,6 +2,9 @@ import { d1Db } from "./db";
 
 export interface Env {
   DB: D1Database;
+  OPENAI_API_KEY?: string;
+  XAI_API_KEY?: string;
+  DEEPSEEK_API_KEY?: string;
   ANTHROPIC_API_KEY?: string;
 }
 

@@ -1,7 +1,7 @@
 ---
 id: site-analysis
 version: 1
-model: claude-opus-5-5
+model: grok-4.3
 max_tokens: 4000
 ---
 Você analisa o site de um negócio para planejar conteúdo. Responda em {{locale}}.

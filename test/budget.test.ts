@@ -12,18 +12,18 @@ async function openRun(db: ReturnType<typeof testDb>, budget: number) {
 describe("teto de gasto", () => {
   it("registra custo, modelo e versão do prompt em cada chamada", async () => {
     const db = testDb(); await seedClient(db); await openRun(db, 5);
-    const r = await callLlm(db, fakeProvider(1000, 500), { clientId: "demestritech", jobRunId: "r1", prompt: "site-analysis@1", vars });
-    // Opus 5.5: 1000 × $4 + 500 × $20 por milhão = $0.014
-    expect(r.costUsd).toBeCloseTo(0.014, 6);
+    const r = await callLlm(db, () => fakeProvider(1000, 500), { clientId: "demestritech", jobRunId: "r1", prompt: "site-analysis@1", vars });
+    // Grok 4.3: 1000 × $1.25 + 500 × $2.50 por milhão = $0.0025
+    expect(r.costUsd).toBeCloseTo(0.0025, 6);
     const ev = await db.first<{ model: string; prompt_version: string; cost_usd: number; is_estimate: number }>("SELECT * FROM cost_event");
-    expect(ev).toMatchObject({ model: "claude-opus-5-5", is_estimate: 1 });
+    expect(ev).toMatchObject({ model: "grok-4.3", provider: "fake", is_estimate: 1 });
     expect(ev!.prompt_version).toMatch(/^1#[0-9a-f]{12}$/);
   });
 
   it("bloqueia ANTES de chamar o provedor quando a execução estoura o teto", async () => {
     const db = testDb(); await seedClient(db); await openRun(db, 0.01); // menos que o máximo projetado
     const provider = fakeProvider();
-    await expect(callLlm(db, provider, { clientId: "demestritech", jobRunId: "r1", prompt: "site-analysis@1", vars }))
+    await expect(callLlm(db, () => provider, { clientId: "demestritech", jobRunId: "r1", prompt: "site-analysis@1", vars }))
       .rejects.toBeInstanceOf(BudgetExceededError);
     expect(provider.calls).toBe(0);
     expect((await db.first<{ n: number }>("SELECT COUNT(*) n FROM cost_event"))!.n).toBe(0);
@@ -33,7 +33,7 @@ describe("teto de gasto", () => {
     const db = testDb(); await seedClient(db, "demestritech", 1); await openRun(db, 5);
     await db.run("INSERT INTO cost_event (id, client_id, provider, model, cost_usd) VALUES ('e','demestritech','x','x',0.99)");
     const provider = fakeProvider();
-    await expect(callLlm(db, provider, { clientId: "demestritech", jobRunId: "r1", prompt: "site-analysis@1", vars }))
+    await expect(callLlm(db, () => provider, { clientId: "demestritech", jobRunId: "r1", prompt: "site-analysis@1", vars }))
       .rejects.toMatchObject({ scope: "month" });
     expect(provider.calls).toBe(0);
   });
@@ -41,6 +41,6 @@ describe("teto de gasto", () => {
   it("o gasto de um cliente não consome o teto de outro", async () => {
     const db = testDb(); await seedClient(db, "demestritech", 1); await seedClient(db, "outro", 1); await openRun(db, 5);
     await db.run("INSERT INTO cost_event (id, client_id, provider, model, cost_usd) VALUES ('e','outro','x','x',0.99)");
-    await expect(callLlm(db, fakeProvider(), { clientId: "demestritech", jobRunId: "r1", prompt: "site-analysis@1", vars })).resolves.toBeDefined();
+    await expect(callLlm(db, () => fakeProvider(), { clientId: "demestritech", jobRunId: "r1", prompt: "site-analysis@1", vars })).resolves.toBeDefined();
   });
 });
